@@ -212,4 +212,9 @@ void snd_kctl_jack_report(struct snd_card *card,
 
 #define SNDRV_CTL_ELEM_ACCESS_SKIP_CHECK	0
 
+#define SNDRV_CTL_ELEM_ACCESS_MIC_LED		0 /* XXX */
+#define SNDRV_CTL_ELEM_ACCESS_SPK_LED		0 /* XXX */
+
+#define snd_ctl_led_request()	do {} while (0)
+
 #endif /* __SOUND_CONTROL_H */
