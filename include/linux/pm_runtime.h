@@ -22,6 +22,8 @@ static inline int pm_request_resume(struct device *dev) { return 0; } // XXX
 int pm_runtime_get_sync(struct device *dev);
 int pm_runtime_get_if_in_use(struct device *dev);
 int pm_runtime_put_autosuspend(struct device *dev);
+int pm_runtime_suspend(struct device *dev);
+int pm_runtime_resume(struct device *dev);
 int pm_runtime_force_suspend(struct device *dev);
 int pm_runtime_force_resume(struct device *dev);
 void pm_runtime_allow(struct device *dev);

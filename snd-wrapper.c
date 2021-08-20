@@ -908,6 +908,20 @@ int pm_runtime_force_resume(struct device *dev)
 	return dev->driver->pm->runtime_resume(dev);
 }
 
+int pm_runtime_suspend(struct device *dev)
+{
+	if (!pm_runtime_suspended(dev))
+		return pm_runtime_force_suspend(dev);
+	return 0;
+}
+
+int pm_runtime_resume(struct device *dev)
+{
+	if (pm_runtime_suspended(dev))
+		return pm_runtime_force_resume(dev);
+	return 0;
+}
+
 void pm_runtime_allow(struct device *dev)
 {
 	dev->pmallow = 1;
