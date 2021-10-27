@@ -984,3 +984,21 @@ int devm_led_classdev_register_ext(struct device *parent,
 	led_cdev->dev->parent = parent;
 	return 0;
 }
+
+#ifdef SNDRV_CTL_ELEM_ACCESS_SPK_LED
+/* XXX called from hda-ctlsh.c */
+void __led_trigger(unsigned int flags, long *vals)
+{
+	struct led_classdev *cdev;
+
+	if (flags & SNDRV_CTL_ELEM_ACCESS_SPK_LED)
+		cdev = led_devs[LED_AUDIO_MUTE];
+	else if (flags & SNDRV_CTL_ELEM_ACCESS_MIC_LED)
+		cdev = led_devs[LED_AUDIO_MICMUTE];
+	else
+		return;
+	if (!cdev)
+		return;
+	cdev->brightness_set_blocking(cdev, *vals);
+}
+#endif

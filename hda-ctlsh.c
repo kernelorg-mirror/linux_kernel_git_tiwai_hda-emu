@@ -283,6 +283,10 @@ static void get_element(char *line)
 	}
 }
 
+#ifdef SNDRV_CTL_ELEM_ACCESS_SPK_LED
+extern void __led_trigger(unsigned int flags, long *vals);
+#endif
+
 static void set_element(char *line)
 {
 	struct snd_kcontrol *kctl;
@@ -362,6 +366,11 @@ static void set_element(char *line)
 		hda_log(HDA_LOG_INFO, "Error in get for %d\n", numid);
 		return;
 	}
+#ifdef SNDRV_CTL_ELEM_ACCESS_SPK_LED
+	if (kctl->vd[0].access & (SNDRV_CTL_ELEM_ACCESS_SPK_LED | SNDRV_CTL_ELEM_ACCESS_MIC_LED))
+		__led_trigger(kctl->vd[0].access & (SNDRV_CTL_ELEM_ACCESS_SPK_LED | SNDRV_CTL_ELEM_ACCESS_MIC_LED),
+			      uval.value.integer.value);
+#endif
 }
 
 static void dump_proc(char *line)
