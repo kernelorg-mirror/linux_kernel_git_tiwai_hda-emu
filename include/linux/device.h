@@ -123,4 +123,13 @@ struct device_attribute {
 #define devm_kmalloc(dev, size, gfp)	kmalloc(size, gfp)
 #define devm_kzalloc(dev, size, gfp)	kzalloc(size, gfp)
 
+#define dev_name(dev)	"XXX"
+
+static inline void *devm_kasprintf(struct device *dev, unsigned int flags,
+				   const char *fmt, ...)
+{
+	// XXX
+	return NULL;
+}
+
 #endif /* __LINUX_DEVICE_H */
