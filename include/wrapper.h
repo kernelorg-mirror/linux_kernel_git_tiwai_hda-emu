@@ -6,6 +6,7 @@
 
 #include <stdarg.h>
 #include <linux/delay.h>
+#include <linux/stddef.h>
 
 #define min(x, y) ({				\
 	typeof(x) _min1 = (x);			\
@@ -142,8 +143,6 @@ typedef u32 __be32;
 typedef unsigned long cycle_t;
 
 typedef _Bool bool;
-#define true 1
-#define false 0
 
 typedef unsigned long dma_addr_t;
 
