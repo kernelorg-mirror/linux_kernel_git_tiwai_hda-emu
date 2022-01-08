@@ -4,7 +4,9 @@
 #include "wrapper.h"
 #include <linux/slab.h>
 #include <linux/list.h>
+#include <linux/mutex.h>
 #include <linux/device.h>
+#include <linux/pci.h>
 
 enum {
 	SND_PR_ALWAYS,
@@ -55,6 +57,8 @@ struct snd_card {
 
 	struct device *dev;
 	struct device card_dev;
+
+	struct rw_semaphore controls_rwsem;
 
 	bool registered;
 };
@@ -115,10 +119,7 @@ int snd_card_register(struct snd_card *card)
 }
 
 #define snd_power_get_state(card)       ({ (void)(card); SNDRV_CTL_POWER_D0; })
-
-#include <linux/list.h>
-#include <linux/mutex.h>
-#include <linux/pci.h>
+#define snd_power_sync_ref(card)	do {} while (0)
 
 /* PCI quirk list helper */
 #ifdef NEW_QUIRK_LIST

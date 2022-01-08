@@ -376,6 +376,7 @@ typedef int wait_queue_entry_t;
 #define init_wait_entry(x,y)	do {} while (0)
 #define prepare_to_wait(x,y,z)	do {} while (0)
 #define finish_wait(x,y)	do {} while (0)
+#define wait_event(x,y)		do {} while (0)
 
 #define snd_dma_alloc_pages(type, dev, size, dp)	0
 #define snd_dma_free_pages(dp)
