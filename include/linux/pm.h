@@ -42,9 +42,19 @@ typedef struct pm_message {
 #define PMSG_AUTO_RESUME	((struct pm_message) \
 					{ .event = PM_EVENT_AUTO_RESUME, })
 
+enum rpm_status {
+	RPM_INVALID = -1,
+	RPM_ACTIVE = 0,
+	RPM_RESUMING,
+	RPM_SUSPENDED,
+	RPM_SUSPENDING,
+};
+
 /* stripped version */
 struct dev_pm_info {
 	pm_message_t		power_state;
+	unsigned int		runtime_auto:1;
+	enum rpm_status		runtime_status;
 };
 
 /* stripped version */

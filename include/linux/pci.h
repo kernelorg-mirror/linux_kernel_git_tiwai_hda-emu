@@ -34,12 +34,18 @@ static inline int pci_read_config_word(struct pci_dev *dev, int where, u16 *val)
  * FIXME: dummy functions for ca0132
  */
 
-static inline void writeb(unsigned char val, void *addr) {}
-static inline unsigned char readb(void *addr) { return 0; }
-static inline void writew(unsigned short val, void *addr) {}
-static inline unsigned short readw(void *addr)  { return 0; }
-static inline void writel(unsigned int val, void *addr) {}
-static inline unsigned int readl(void *addr) { return 0; }
+static inline void writeb(unsigned char val, volatile void *addr) {}
+static inline unsigned char readb(const volatile void *addr) { return 0; }
+static inline void writew(unsigned short val, volatile void *addr) {}
+static inline unsigned short readw(const volatile void *addr)  { return 0; }
+static inline void writel(unsigned int val, volatile void *addr) {}
+static inline void writel_relaxed(unsigned int val, volatile void *addr) {}
+static inline unsigned int readl(const volatile void *addr) { return 0; }
+static inline unsigned int readl_relaxed(const volatile void *addr) { return 0; }
+static inline u32 ioread32(const volatile void *addr) { return 0; }
+static inline u32 ioread32be(const volatile void *addr) { return 0; }
+static inline void iowrite32(unsigned int val, volatile void *addr) {}
+static inline void iowrite32be(unsigned int val, volatile void *addr) {}
 
 static inline void *pci_iomap(struct pci_dev *pci, int bar, int offset)
 {

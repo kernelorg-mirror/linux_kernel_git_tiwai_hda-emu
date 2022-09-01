@@ -11,10 +11,6 @@
  */
 #define MAX_ERRNO	4095
 
-#define __must_check 
-#define __force
-#define unlikely(x) x
-
 #define IS_ERR_VALUE(x) unlikely((x) >= (unsigned long)-MAX_ERRNO)
 
 static inline void * __must_check ERR_PTR(long error)

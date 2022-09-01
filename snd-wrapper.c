@@ -968,9 +968,9 @@ void ledtrig_audio_set(enum led_audio type, enum led_brightness state)
 		led_devs[type]->brightness_set_blocking(led_devs[type], state);
 }
 
-int devm_led_classdev_register_ext(struct device *parent,
-				   struct led_classdev *led_cdev,
-				   struct led_init_data *init_data)
+int led_classdev_register_ext(struct device *parent,
+			      struct led_classdev *led_cdev,
+			      struct led_init_data *init_data)
 {
 	if (!strcmp(led_cdev->name, "hda::mute")) {
 		led_devs[LED_AUDIO_MUTE] = led_cdev;
@@ -983,6 +983,10 @@ int devm_led_classdev_register_ext(struct device *parent,
 	led_cdev->dev = calloc(sizeof(struct device), 1);
 	led_cdev->dev->parent = parent;
 	return 0;
+}
+
+void led_classdev_unregister(struct led_classdev *led_cdev)
+{
 }
 
 #ifdef SNDRV_CTL_ELEM_ACCESS_SPK_LED

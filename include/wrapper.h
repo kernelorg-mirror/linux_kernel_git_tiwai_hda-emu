@@ -79,6 +79,9 @@
 #define KERN_WARNING	"<4>"
 #define KERN_ERR	"<3>"
 
+#undef HZ
+#define HZ	250
+
 #define pr_fmt(fmt) fmt
 #define pr_emerg(fmt, ...) \
 	printk(KERN_EMERG pr_fmt(fmt), ##__VA_ARGS__)
@@ -103,6 +106,7 @@
 /* FIXME */
 #define scnprintf	snprintf
 
+#if 0
 typedef uint64_t u64;
 typedef uint64_t __u64;
 typedef int64_t s64;
@@ -119,6 +123,9 @@ typedef uint8_t u8;
 typedef uint8_t __u8;
 typedef int8_t s8;
 typedef int8_t __s8;
+#else
+#include <asm-generic/int-ll64.h>
+#endif
 
 #define USHRT_MAX	((u16)(~0U))
 #define SHRT_MAX	((s16)(USHRT_MAX>>1))
@@ -149,12 +156,28 @@ typedef unsigned long dma_addr_t;
 typedef unsigned long kernel_ulong_t;
 typedef unsigned int uuid_le;
 
+typedef long __kernel_long_t;
+typedef unsigned long __kernel_ulong_t;
+typedef long long __kernel_time64_t;
+typedef long __kernel_old_time_t;
+typedef long __kernel_suseconds_t;
+
 #define PAGE_SIZE	4096
 
+#ifndef __user
 #define __user
+#endif
+#ifndef __bitwise
 #define __bitwise
+#endif
+#ifndef __iomem
 #define __iomem
+#endif
+#ifndef __must_check
 #define __must_check
+#endif
+#define __force
+#define unlikely(x) x
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 
@@ -379,5 +402,15 @@ typedef int wait_queue_entry_t;
 
 #define snd_dma_alloc_pages(type, dev, size, dp)	0
 #define snd_dma_free_pages(dp)
+
+# define do_div(n,base) ({                                      \
+        uint32_t __base = (base);                               \
+        uint32_t __rem;                                         \
+        __rem = ((uint64_t)(n)) % __base;                       \
+        (n) = ((uint64_t)(n)) / __base;                         \
+        __rem;                                                  \
+ })
+
+#define might_sleep_if(cond)
 
 #endif /* __HDA_WRAPPER_H */

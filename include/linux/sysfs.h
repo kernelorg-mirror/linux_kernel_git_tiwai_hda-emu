@@ -75,4 +75,7 @@ static inline int add_uevent_var(struct kobj_uevent_env *env, const char *fmt,
 	return 0;
 }
 
+#define sysfs_emit(buf, fmt, ...) snprintf(buf, PAGE_SIZE, fmt, ##__VA_ARGS__)
+#define sysfs_emit_at(buf, ofs, fmt, ...) snprintf(buf + ofs, PAGE_SIZE, fmt, ##__VA_ARGS__)
+
 #endif /* __LINUX_SYSFS_H */
