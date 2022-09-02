@@ -810,6 +810,7 @@ void bus_unregister(struct bus_type *bus)
 void device_initialize(struct device *dev)
 {
 	dev->pmcnt = 0;
+	dev->power.runtime_auto = 1;
 }
 
 int device_add(struct device *dev)
