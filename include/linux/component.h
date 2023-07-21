@@ -45,5 +45,5 @@ static inline void component_match_add(struct device *master,
 				    compare_data);
 }
 
-static int component_compare_dev_name(struct device *dev, void *p) { return 0; }
+static inline int component_compare_dev_name(struct device *dev, void *p) { return 0; }
 #endif

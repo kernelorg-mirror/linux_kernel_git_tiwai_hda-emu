@@ -230,6 +230,12 @@ static inline int _WARN_ON(int cond, const char *func, int line)
 
 #define WARN_ON_ONCE(cond)	WARN_ON(cond)
 
+static inline void WARN(int cond, const char *str)
+{
+	if (cond)
+		printk(KERN_ERR "WARNING! %s\n", str);
+}
+
 #define simple_strtoul	strtoul
 #define simple_strtol	strtol
 

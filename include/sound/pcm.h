@@ -30,6 +30,8 @@ struct snd_pcm_hardware {
 };
 
 struct snd_pcm_runtime {
+	snd_pcm_state_t state;
+	snd_pcm_state_t suspended_state;
 	struct timespec trigger_tstamp;	/* trigger timestamp */
 	bool trigger_tstamp_latched;     /* trigger timestamp latched in low-level driver/hardware */
 	snd_pcm_access_t access;	/* access mode */

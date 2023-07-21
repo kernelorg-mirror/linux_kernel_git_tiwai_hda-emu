@@ -1,3 +1,6 @@
+#ifndef __SOUND_ASOUND_H
+#define __SOUND_ASOUND_H
+
 struct snd_ctl_card_info {
 	int card;			/* card number */
 	int pad;			/* reserved for future (was type) */
@@ -223,3 +226,4 @@ enum {
 #define SNDRV_CHMAP_PHASE_INVERSE	(0x01 << 16)
 #define SNDRV_CHMAP_DRIVER_SPEC		(0x02 << 16)
 
+#endif /* __SOUND_ASOUND_H */

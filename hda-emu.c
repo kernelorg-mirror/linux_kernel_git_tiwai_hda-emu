@@ -1654,6 +1654,8 @@ int main(int argc, char **argv)
 	}
 #endif /* !NEW_HDA_INFRA */
 
+	snd_hda_codec_register(codec);
+
 	/* power-down after init phase */
 	snd_hda_power_down(codec);
 	
