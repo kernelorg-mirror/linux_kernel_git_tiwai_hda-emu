@@ -795,15 +795,15 @@ void driver_unregister(struct device_driver *drv)
 	list_del(&drv->list);
 }
 
-static struct bus_type *_bus;
+static const struct bus_type *_bus;
 
-int bus_register(struct bus_type *bus)
+int bus_register(const struct bus_type *bus)
 {
 	_bus = bus;
 	return 0;
 }
 
-void bus_unregister(struct bus_type *bus)
+void bus_unregister(const struct bus_type *bus)
 {
 }
 

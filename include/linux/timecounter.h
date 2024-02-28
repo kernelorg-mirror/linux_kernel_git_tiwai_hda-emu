@@ -2,7 +2,7 @@
 #define _LINUX_TIMECOUNTER_H
 
 struct cyclecounter {
-	cycle_t (*read)(const struct cyclecounter *cc);
+	u64 (*read)(const struct cyclecounter *cc);
 	cycle_t mask;
 	u32 mult;
 	u32 shift;

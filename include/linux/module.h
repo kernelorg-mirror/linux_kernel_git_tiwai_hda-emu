@@ -6,6 +6,7 @@
 #define MODULE_AUTHOR(x)
 #define MODULE_SUPPORTED_DEVICE(x)
 #define MODULE_ALIAS(x)
+#define MODULE_IMPORT_NS(x)
 
 /* export as XXX_parameter */
 #define module_param(a,b,c) b *a##_parameter = &a
@@ -20,6 +21,7 @@ struct module;
 
 #define EXPORT_SYMBOL(x)
 #define EXPORT_SYMBOL_GPL(x)
+#define EXPORT_SYMBOL_NS_GPL(x, y)
 
 static inline int request_module(const char *name, ...) { return 0; }
 #define module_put(x) do { } while (0)

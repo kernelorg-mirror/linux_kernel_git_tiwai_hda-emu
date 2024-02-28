@@ -11,7 +11,7 @@ struct kobj_uevent_env;
 
 struct kobject {
 	char *name;
-	struct kobj_type *type;
+	const struct kobj_type *type;
 };
 
 #define kobj_to_dev(x)	NULL

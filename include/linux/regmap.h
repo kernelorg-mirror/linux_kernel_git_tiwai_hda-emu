@@ -62,5 +62,6 @@ int regmap_update_bits(struct regmap *map, unsigned int reg,
 int regmap_update_bits_check(struct regmap *map, unsigned int reg,
 			     unsigned int mask, unsigned int val,
 			     bool *change);
+bool regcache_reg_cached(struct regmap *map, unsigned int reg);
 
 #endif /* __LINUX_REGMAP_H */

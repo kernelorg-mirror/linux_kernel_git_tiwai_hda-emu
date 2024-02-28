@@ -1,6 +1,8 @@
 #ifndef __ACPI_H__
 #define __ACPI_H__
 
+#include <wrapper.h>
+
 /* Copy-pasted from acpixf.h, acexcep.h and actypes.h. */
 
 /*
@@ -15,6 +17,8 @@ typedef
 acpi_status(*acpi_walk_callback) (acpi_handle object,
 				  u32 nesting_level,
 				  void *context, void **return_value);
+typedef
+void (*acpi_notify_handler) (acpi_handle device, u32 value, void *context);
 
 /*
  * Success is always zero, failure is non-zero

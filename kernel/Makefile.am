@@ -72,7 +72,7 @@ HELPERS += hda_bind.c
 endif
 
 noinst_LIBRARIES = libhda.a
-libhda_a_SOURCES = hda_codec.c hda_generic.c misc_wrapper.c \
+libhda_a_SOURCES = hda_codec.c hda_generic.c hda_component.c misc_wrapper.c \
 	 $(PATCHES) $(HELPERS)
 noinst_HEADERS = init_hooks.h
 

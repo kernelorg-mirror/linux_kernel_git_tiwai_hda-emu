@@ -214,3 +214,14 @@ int regmap_update_bits_check(struct regmap *map, unsigned int reg,
 
 	return ret;
 }
+
+bool regcache_reg_cached(struct regmap *map, unsigned int reg)
+{
+	unsigned int orig;
+	int err;
+
+	regcache_cache_only(map, true);
+	err = regmap_read(map, reg, &orig);
+	regcache_cache_only(map, false);
+	return err >= 0;
+}

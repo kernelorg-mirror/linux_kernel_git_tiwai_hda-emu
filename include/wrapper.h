@@ -419,4 +419,17 @@ typedef int wait_queue_entry_t;
 
 #define might_sleep_if(cond)
 
+/*
+ * hackish workaround; not really used, so let's define dummies
+ */
+struct snd_pcm_hw_params { int foo; };
+#define params_set_format(x, y)
+#define hw_param_mask(x, y) NULL
+#define snd_mask_set(x, y)
+#define snd_pcm_hw_params_bits(x) 0
+
+#define GENMASK(h, l) \
+	(((~0UL) - (1UL << (l)) + 1) & \
+	 (~0UL >> (BITS_PER_LONG - 1 - (h))))
+
 #endif /* __HDA_WRAPPER_H */

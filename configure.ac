@@ -125,13 +125,17 @@ rm -f kernel/init_hooks.h
 
 if test -f dist/sound/hda/hdac_bus.c; then
 cat dist/sound/hda/*.c | grep '^subsys_initcall(' | \
+    grep -v 'cs8409' | \
     sed -e's/^subsys_initcall(\(.*\))/void call_init_\1(void);/g' >> kernel/init_hooks.h
 cat dist/sound/hda/*.c | grep '^module_init(' | \
+    grep -v 'cs8409' | \
     sed -e's/^module_init(\(.*\))/void call_init_\1(void);/g' >> kernel/init_hooks.h
 fi
 cat hda/patch_*.c | grep '^module_init(' | \
+    grep -v 'cs8409' | \
     sed -e's/^module_init(\(.*\))/void call_init_\1(void);/g' >> kernel/init_hooks.h
 cat hda/*.c | grep '^module_hda_codec_driver(' | \
+    grep -v 'cs8409' | \
     sed -e's/^module_hda_codec_driver(\(.*\))/void call_init_\1_init(void);/g' >> kernel/init_hooks.h
 
 echo 'static void gather_codec_hooks(void) {' >> kernel/init_hooks.h
@@ -144,8 +148,10 @@ cat dist/sound/hda/*.c | grep '^module_init(' | \
 fi
 
 cat hda/patch_*.c | grep '^module_init(' | \
+    grep -v 'cs8409' | \
     sed -e's/^module_init(\(.*\))/call_init_\1();/g' >> kernel/init_hooks.h
 cat hda/*_*.c | grep '^module_hda_codec_driver(' | \
+    grep -v 'cs8409' | \
     sed -e's/^module_hda_codec_driver(\(.*\))/call_init_\1_init();/g' >> kernel/init_hooks.h
 
 echo '}' >> kernel/init_hooks.h
@@ -530,54 +536,6 @@ AC_TRY_COMPILE([
 CFLAGS=$ac_save_CFLAGS
 if test "$INDIVIDUAL_SPDIF_CTLS" = "1"; then
   AC_DEFINE(INDIVIDUAL_SPDIF_CTLS)
-fi
-
-if test "$INDIVIDUAL_SPDIF_CTLS" != "1"; then
-AC_MSG_CHECKING(for new snd_hda_calc_stream_format)
-ac_save_CFLAGS="$CFLAGS"
-CFLAGS="$CFLAGS -Iinclude"
-STREAM_FORMAT_WITH_SPDIF=
-AC_TRY_COMPILE([
-#include "hda-types.h"
-#include "hda-log.h"
-#include <sound/driver.h>
-#include <sound/core.h>
-#include <sound/pcm.h>
-#include <sound/hda_codec.h>
-],[
-  snd_hda_calc_stream_format(0, 0, 0, 0, 0);
-],
-  [AC_MSG_RESULT(yes); STREAM_FORMAT_WITH_SPDIF="1"],
-  [AC_MSG_RESULT(no)],
-  [AC_MSG_RESULT(unknown)]
-)
-CFLAGS=$ac_save_CFLAGS
-if test "$STREAM_FORMAT_WITH_SPDIF" = "1"; then
-  AC_DEFINE(STREAM_FORMAT_WITH_SPDIF)
-fi
-fi
-
-AC_MSG_CHECKING(for snd_hda_calc_stream_format with codec)
-ac_save_CFLAGS="$CFLAGS"
-CFLAGS="$CFLAGS -Iinclude"
-STREAM_FORMAT_WITH_CODEC=
-AC_TRY_COMPILE([
-#include "hda-types.h"
-#include "hda-log.h"
-#include <sound/driver.h>
-#include <sound/core.h>
-#include <sound/pcm.h>
-#include <sound/hda_codec.h>
-],[
-  snd_hda_calc_stream_format(0, 0, 0, 0, 0, 0);
-],
-  [AC_MSG_RESULT(yes); STREAM_FORMAT_WITH_CODEC="1"],
-  [AC_MSG_RESULT(no)],
-  [AC_MSG_RESULT(unknown)]
-)
-CFLAGS=$ac_save_CFLAGS
-if test "$STREAM_FORMAT_WITH_CODEC" = "1"; then
-  AC_DEFINE(STREAM_FORMAT_WITH_CODEC)
 fi
 
 HAVE_COMMON_PREPARE=

@@ -17,7 +17,7 @@ struct device {
 	struct kobject kobj;
 	struct device *parent;
 	void *driver_data;
-	struct bus_type	*bus;
+	const struct bus_type	*bus;
 	struct device_driver *driver;
 	struct class *class;
 	void (*release)(struct device *);
@@ -64,7 +64,7 @@ void device_del(struct device *dev);
 
 struct device_driver {
 	const char		*name;
-	struct bus_type		*bus;
+	const struct bus_type	*bus;
 	struct module		*owner;
 	const char		*mod_name;	/* used for built-in modules */
 	int (*probe) (struct device *dev);
@@ -88,7 +88,7 @@ struct bus_type {
 	const char		*name;
 
 	int (*match)(struct device *dev, struct device_driver *drv);
-	int (*uevent)(struct device *dev, struct kobj_uevent_env *env);
+	int (*uevent)(const struct device *dev, struct kobj_uevent_env *env);
 	int (*probe)(struct device *dev);
 	int (*remove)(struct device *dev);
 	void (*shutdown)(struct device *dev);
@@ -100,8 +100,8 @@ struct bus_type {
 	int (*resume)(struct device *dev);
 };
 
-int bus_register(struct bus_type *bus);
-void bus_unregister(struct bus_type *bus);
+int bus_register(const struct bus_type *bus);
+void bus_unregister(const struct bus_type *bus);
 
 /*
  */
