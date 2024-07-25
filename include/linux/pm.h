@@ -81,4 +81,7 @@ struct dev_pm_ops {
 	.runtime_resume = resume_fn, \
 	.runtime_idle = idle_fn,
 
+#define pm_sleep_ptr(x)		(x)
+#define pm_ptr(x)		(x)
+
 #endif /* __LINUX_PM_H */

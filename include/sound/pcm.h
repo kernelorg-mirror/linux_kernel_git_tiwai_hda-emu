@@ -250,6 +250,7 @@ typedef int snd_pcm_hw_param_t;
 
 #define SNDRV_PCM_STREAM_PLAYBACK	0
 #define SNDRV_PCM_STREAM_CAPTURE	1
+#define SNDRV_PCM_STREAM_LAST		1
 
 static inline int snd_pcm_hw_constraint_step(struct snd_pcm_runtime *runtime,
 					     int b, int parm, int val)
@@ -347,5 +348,10 @@ static inline ssize_t frames_to_bytes(struct snd_pcm_runtime *runtime, snd_pcm_s
 #define snd_pcm_lib_buffer_bytes(substream)	0
 #define snd_pcm_lib_period_bytes(substream)	0
 #define snd_pcm_gettime(runtime, tv) /* nop */
+
+#define for_each_pcm_streams(stream)			\
+	for (stream  = SNDRV_PCM_STREAM_PLAYBACK;	\
+	     stream <= SNDRV_PCM_STREAM_LAST;		\
+	     stream++)
 
 #endif /* __SOUND_PCM_H */

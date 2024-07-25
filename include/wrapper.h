@@ -257,6 +257,7 @@ static inline int kstrtoint(const char *s, unsigned int base, int *res)
 	return 0;
 }
 
+#ifndef __USE_MISC
 static inline size_t strlcat(char *dest, const char *src, size_t count)
 {
 	size_t dsize = strlen(dest);
@@ -271,6 +272,11 @@ static inline size_t strlcat(char *dest, const char *src, size_t count)
 	dest[len] = 0;
 	return res;
 }
+#endif
+
+#ifdef __USE_MISC
+#define strlcpy strlcpy_linux
+#endif
 
 void *__hda_malloc(size_t size, const char *file, int line, int gfp);
 void __hda_free(void *ptr, const char *file, int line);
