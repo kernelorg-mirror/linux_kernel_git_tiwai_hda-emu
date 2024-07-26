@@ -210,7 +210,7 @@ int regmap_update_bits_check(struct regmap *map, unsigned int reg,
 		ret = map->config->reg_write(map->bus_context, reg, tmp);
 		if (!ret && !map->cache_bypass &&
 		    !map->config->volatile_reg(map->dev, reg))
-			cache_write_reg(map, reg, val);
+			cache_write_reg(map, reg, tmp);
 		if (ret == 0 && change)
 			*change = true;
 	}
