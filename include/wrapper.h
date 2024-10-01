@@ -438,4 +438,8 @@ struct snd_pcm_hw_params { int foo; };
 	(((~0UL) - (1UL << (l)) + 1) & \
 	 (~0UL >> (BITS_PER_LONG - 1 - (h))))
 
+#define fwnode_handle_get(f)			NULL
+#define device_property_count_u32(dev, p)	0
+#define fwnode_property_count_u32(fw, p)	0
+
 #endif /* __HDA_WRAPPER_H */

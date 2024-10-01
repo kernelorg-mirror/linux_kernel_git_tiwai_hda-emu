@@ -40,4 +40,17 @@ acpi_get_devices(const char *HID,
 static inline bool acpi_dev_present(const char *hid) { return true; }
 static inline bool acpi_dev_found(const char *hid) { return true; }
 
+static inline struct acpi_device *
+acpi_dev_get_first_match_dev(const char *hid, const char *uid, s64 hrv)
+{
+        return NULL;
+}
+
+static inline void acpi_dev_put(struct acpi_device *adev) {}
+
+static inline struct fwnode_handle *acpi_fwnode_handle(struct acpi_device *adev)
+{
+        return NULL;
+}
+
 #endif				/* __ACPI_H__ */
