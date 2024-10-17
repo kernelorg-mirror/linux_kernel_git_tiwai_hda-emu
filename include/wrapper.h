@@ -140,8 +140,12 @@ typedef int8_t __s8;
 #define LLONG_MIN	(-LLONG_MAX - 1)
 #define ULLONG_MAX	(~0ULL)
 
+typedef u16 __le16;
+typedef u16 __be16;
 typedef u32 __le32;
 typedef u32 __be32;
+typedef u64 __le64;
+typedef u64 __be64;
 
 #define le32_to_cpu(x)	(x)
 #define cpu_to_le32(x)	(x)
@@ -377,6 +381,8 @@ module_exit(__driver##_exit);
 
 /* attributes */
 #define __printf(a, b)	__attribute__((format(printf, a, b)))
+
+#define __packed __attribute__((packed))
 
 #define cpu_relax()
 #define wmb()
