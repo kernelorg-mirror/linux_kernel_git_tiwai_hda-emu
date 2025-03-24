@@ -448,4 +448,6 @@ struct snd_pcm_hw_params { int foo; };
 #define device_property_count_u32(dev, p)	0
 #define fwnode_property_count_u32(fw, p)	0
 
+#define str_yes_no(x)	((x) ? "yes" : "no")
+
 #endif /* __HDA_WRAPPER_H */

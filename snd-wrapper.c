@@ -1007,3 +1007,22 @@ void __led_trigger(unsigned int flags, long *vals)
 	cdev->brightness_set_blocking(cdev, *vals);
 }
 #endif
+
+/* XXX */
+
+struct snd_parsed_hdmi_eld;
+
+int snd_parse_eld(struct device *dev, struct snd_parsed_hdmi_eld *e,
+		  const unsigned char *buf, int size)
+{
+	return 0;
+}
+
+void snd_show_eld(struct device *dev, struct snd_parsed_hdmi_eld *e)
+{
+}
+
+void snd_print_eld_info(struct snd_parsed_hdmi_eld *e,
+			struct snd_info_buffer *buffer)
+{
+}

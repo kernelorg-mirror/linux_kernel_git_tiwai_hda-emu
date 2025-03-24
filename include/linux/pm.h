@@ -81,6 +81,11 @@ struct dev_pm_ops {
 	.runtime_resume = resume_fn, \
 	.runtime_idle = idle_fn,
 
+#define SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn) \
+	SET_SYSTEM_SLEEP_PM_OPS(suspend_fn, resume_fn)
+#define RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn) \
+	SET_RUNTIME_PM_OPS(suspend_fn, resume_fn, idle_fn)
+
 #define pm_sleep_ptr(x)		(x)
 #define pm_ptr(x)		(x)
 
