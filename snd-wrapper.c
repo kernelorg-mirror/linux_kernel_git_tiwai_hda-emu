@@ -20,6 +20,7 @@
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307 USA
  */
 
+#include "wrapper.h"
 #include <ctype.h>
 #include <sound/driver.h>
 #include <sound/core.h>
@@ -99,7 +100,7 @@ int _parse_hints(struct hda_codec *codec, const char *buf)
 		return 0;
 	if (*buf == '=')
 		return -EINVAL;
-	key = strdup(buf);
+	key = kstrdup(buf, GFP_KERNEL);
 	if (!key)
 		return -ENOMEM;
 	val = strrchr(buf, '\n');
@@ -384,7 +385,7 @@ int snd_jack_new(struct snd_card *card, const char *id, int type,
 	jp = calloc(1, sizeof(*jp));
 	if (!jp)
 		return -ENOMEM;
-	jp->id = strdup(id);
+	jp->id = kstrdup(id, GFP_KERNEL);
 	if (!jp->id)
 		return -ENOMEM;
 	jp->card = card;

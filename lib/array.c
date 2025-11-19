@@ -1,1 +1,1 @@
-#include "../dist/sound/hda/array.c"
+#include "../dist/sound/hda/core/array.c"

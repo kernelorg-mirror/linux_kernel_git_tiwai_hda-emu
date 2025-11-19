@@ -1,1 +1,1 @@
-#include "../dist/sound/hda/hdac_bus.c"
+#include "../dist/sound/hda/core/bus.c"

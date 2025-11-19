@@ -26,4 +26,11 @@ typedef int rwlock_t;
 #define write_lock_irqsave(x, flags) do { (flags) = 0; mylock_write_lock(x, __FILE__, __LINE__); } while (0)
 #define write_unlock_irqrestore(x, flags) do { (flags) = 0; mylock_write_unlock(x, __FILE__, __LINE__); } while (0)
 
+DEFINE_LOCK_GUARD_1(spinlock, spinlock_t,
+		    spin_lock(_T->lock),
+		    spin_unlock(_T->lock))
+DEFINE_LOCK_GUARD_1(spinlock_irq, spinlock_t,
+		    spin_lock_irq(_T->lock),
+		    spin_unlock_irq(_T->lock))
+
 #endif

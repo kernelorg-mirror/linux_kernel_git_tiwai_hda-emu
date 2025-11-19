@@ -1,1 +1,1 @@
-#include "../dist/sound/hda/hdac_sysfs.c"
+#include "../dist/sound/hda/core/sysfs.c"

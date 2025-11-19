@@ -1,4 +1,4 @@
-#include "../dist/sound/hda/hdac_regmap.c"
+#include "../dist/sound/hda/core/regmap.c"
 
 /*
  * regmap wrapper implementations

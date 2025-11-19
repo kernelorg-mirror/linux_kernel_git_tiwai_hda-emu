@@ -23,4 +23,6 @@ struct rw_semaphore {
 #define down_write(x)	mylock_write_lock(&(x)->lock, __FILE__, __LINE__)
 #define up_write(x)	mylock_write_unlock(&(x)->lock, __FILE__, __LINE__)
 
+DEFINE_GUARD(mutex, struct mutex *, mutex_lock(_T), mutex_unlock(_T))
+
 #endif /* __LINUX_MUTEX_H */

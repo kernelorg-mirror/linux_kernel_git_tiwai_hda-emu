@@ -28,8 +28,8 @@
 #include <getopt.h>
 #include <errno.h>
 #include <signal.h>
-#include <unistd.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "hda-types.h"
 #include "hda-log.h"
@@ -38,24 +38,13 @@
 #include <sound/core.h>
 #include <sound/pcm.h>
 #include <sound/hda_codec.h>
-#include "hda/hda_local.h"
-#ifdef HAVE_HDA_BEEP
-#include "hda/hda_beep.h"
-#endif
+#include "hda/common/hda_local.h"
+#include "hda/common/hda_beep.h"
 
 /* fixup for 4.2+ kernels */
-#ifdef NEW_HDA_INFRA
-#ifndef HAVE_BUS_OPS
 #define snd_hda_calc_stream_format	snd_hdac_calc_stream_format
 #undef STREAM_FORMAT_WITH_CODEC
 #define HAVE_HDA_ATTACH_PCM	1
-#endif
-#endif
-
-#ifndef HAVE_POWER_SAVE
-#define snd_hda_power_up(x)
-#define snd_hda_power_down(x)
-#endif
 
 extern int cmd_loop(FILE *fp);
 
@@ -70,11 +59,7 @@ static struct snd_card card = {
 static struct xhda_codec proc;
 
 static struct hda_bus *bus;
-#ifdef NEW_HDA_INFRA
-#ifndef HAVE_BUS_OPS
 static struct hda_bus _bus;
-#endif
-#endif
 
 static struct hda_codec *_codec;
 
@@ -152,28 +137,6 @@ static unsigned int resp_get(struct hda_bus *bus)
 }
 #endif
 
-#ifdef OLD_HDA_CMD
-static int old_cmd_send(struct hda_codec *codec, hda_nid_t nid,
-			int direct, unsigned int verb,
-			unsigned int para)
-{
-	u32 val;
-
-	val = (u32)(codec->addr & 0x0f) << 28;
-	val |= (u32)direct << 27;
-	val |= (u32)nid << 20;
-	val |= verb << 8;
-	val |= para;
-
-	return cmd_send(codec->bus,  val);
-}
-
-static unsigned int old_resp_get(struct hda_codec *codec)
-{
-	return resp_get(codec->bus);
-}
-#endif
-
 void hda_exec_verb(int nid, int verb, int parm)
 {
 	u32 val;
@@ -195,31 +158,17 @@ void hda_exec_verb(int nid, int verb, int parm)
 /*
  * power_save module option handling
  */
-#ifdef HDA_OLD_POWER_SAVE
-extern int *power_save_parameter; /* defined in kernel/hda_codec.c */
-#else
 static int power_save;
-#endif
 
 int hda_get_power_save(void)
 {
-#ifdef HDA_OLD_POWER_SAVE
-	return *power_save_parameter;
-#else
 	return power_save;
-#endif
 }
 
 void hda_set_power_save(int val)
 {
-#ifdef HDA_OLD_POWER_SAVE
-	*power_save_parameter = val;
-#else
 	power_save = val;
-#ifdef NEW_HDA_INFRA
 	snd_hda_set_power_save(bus, val * 1000);
-#endif
-#endif /* HDA_OLD_POWER_SAVE */
 }
 
 int hda_get_dump_coef(void)
@@ -377,10 +326,8 @@ void hda_log_list_jacks(int raw)
 		if (type != AC_WID_PIN)
 			continue;
 		pin_default = node->pin_default;
-#ifdef HAVE_SND_HDA_CODEC_GET_PINCFG
 		if (!raw)
 			pin_default = snd_hda_codec_get_pincfg(_codec, node->nid);
-#endif
 		conn = (pin_default & AC_DEFCFG_PORT_CONN) >> AC_DEFCFG_PORT_CONN_SHIFT;
 		if (conn == AC_JACK_PORT_NONE)
 			continue;
@@ -435,35 +382,23 @@ void hda_log_issue_unsol(int nid)
 
 void hda_test_suspend(void)
 {
-#ifdef NEW_HDA_INFRA
 	struct device *dev = hda_codec_dev(_codec);
 	if (dev->driver && dev->driver->pm)
 		dev->driver->pm->suspend(dev);
-#else /* !NEW_HDA_INFRA */
-#ifdef HAVE_HDA_SUSPEND_PMSG
-	snd_hda_suspend(bus, PMSG_SUSPEND);
-#else
-	snd_hda_suspend(bus);
-#endif
-#endif /* NEW_HDA_INFRA */
 }
 
 void hda_test_resume(void)
 {
-#ifdef NEW_HDA_INFRA
 	struct device *dev = hda_codec_dev(_codec);
 	if (dev->driver && dev->driver->pm)
 		dev->driver->pm->resume(dev);
-#else /* !NEW_HDA_INFRA */
-	snd_hda_resume(bus);
-#endif /* NEW_HDA_INFRA */
 }
 
 static inline unsigned int random_bit(unsigned int pincap, unsigned int mask,
 				      unsigned int bit)
 {
 	if (pincap & mask) {
-		if (random() & 1)
+		if (rand() & 1)
 			return bit;
 	}
 	return 0;
@@ -477,10 +412,10 @@ static void randomize_amp(struct xhda_amp_caps *caps,
 	for (i = 0; i < nums; i++)
 		for (c = 0; c < 2; c++) {
 			if (caps->nsteps)
-				vals->vals[i][c] = random() % caps->nsteps;
+				vals->vals[i][c] = rand() % caps->nsteps;
 			else
 				vals->vals[i][c] = 0;
-			if (caps->mute && (random() & 1))
+			if (caps->mute && (rand() & 1))
 				vals->vals[i][c] |= 0x80;
 		}
 }
@@ -493,7 +428,7 @@ void hda_test_pm_randomize(void)
 		type = (node->wcaps & AC_WCAP_TYPE) >> AC_WCAP_TYPE_SHIFT;
 
 		if (type == AC_WID_PIN)
-			node->pinctl = random() & 0xff;
+			node->pinctl = rand() & 0xff;
 		if (node->wcaps & AC_WCAP_IN_AMP)
 			randomize_amp(node->amp_in_caps.override ?
 				      &node->amp_in_caps :
@@ -532,24 +467,14 @@ static void issue_unsol(int caddr, int res)
 
 	caddr |= 1 << 4;
 	/* ALC880 has incompatible unsol tag */
-#ifdef HAVE_HDA_CORE
 	vendor_id = _codec->core.vendor_id;
-#else
-	vendor_id = _codec->vendor_id;
-#endif
 	if (vendor_id == 0x10ec0880)
 		res = (res & 0x3f) << 28;
 	else
 		res = (res & 0x3f) << 26;
 
-#if 0 // old API
-	snd_hda_queue_unsol_event(bus, res, caddr);
-#else
 	snd_hdac_bus_queue_event(&bus->core, res, caddr);
-#endif
 }
-
-#ifdef CONFIG_SND_HDA_RECONFIG
 
 /*
  * sysfs reset simulation
@@ -574,20 +499,11 @@ int hda_codec_reconfig(void)
 	err = snd_hda_codec_configure(_codec);
 	if (err < 0)
 		goto error;
-#ifndef NEW_HDA_INFRA
-	/* rebuild PCMs */
-	err = snd_hda_build_pcms(bus);
-	if (err < 0)
-		goto error;
-	/* rebuild mixers */
-	err = snd_hda_codec_build_controls(_codec);
-#endif /* !NEW_HDA_INFRA */
  error:
 	snd_hda_power_down(_codec);
 	return err;
 }
 
-#ifdef HAVE_USER_PINCFGS
 /*
  * sysfs pin_configs simulations
  */
@@ -619,7 +535,6 @@ void hda_log_set_user_pin_configs(unsigned int nid, unsigned int cfg)
 {
 	snd_hda_add_pincfg(_codec, &_codec->user_pins, nid, cfg);
 }
-#endif /* HAVE_USER_PINCFGS */
 
 extern int _show_hints(struct hda_codec *codec, const char *key);
 extern int _parse_hints(struct hda_codec *codec, const char *buf);
@@ -634,8 +549,6 @@ void hda_log_set_hints(char *hint)
 	_parse_hints(_codec, hint);
 }
 
-#endif /* CONFIG_SND_HDA_RECONFIG */
-
 /*
  * PCM
  */
@@ -645,7 +558,6 @@ void hda_log_set_hints(char *hint)
 static int num_pcm_streams;
 static struct hda_pcm *pcm_streams[MAX_PCM_STREAMS];
 
-#ifndef OLD_HDA_PCM
 /* get a string corresponding to the given HDA_PCM_TYPE_XXX */
 static const char *get_pcm_type_name(int type)
 {
@@ -660,7 +572,6 @@ static const char *get_pcm_type_name(int type)
 	else
 		return "unknown";
 }
-#endif
 
 /* list registered PCM streams, called from hda-ctlsh.c */
 void hda_list_pcms(void)
@@ -671,18 +582,6 @@ void hda_list_pcms(void)
 		struct hda_pcm *p = pcm_streams[i];
 		if (!p->stream[0].substreams && !p->stream[1].substreams)
 			continue;
-#ifdef OLD_HDA_PCM
-		hda_log(HDA_LOG_INFO, "%d: %s, play=%d, capt=%d\n",
-			i, p->name,
-			p->stream[0].substreams,
-			p->stream[1].substreams);
-#else
-		hda_log(HDA_LOG_INFO, "%d: %s:%d (%s), play=%d, capt=%d\n",
-			i, p->name, p->device,
-			get_pcm_type_name(p->pcm_type),
-			p->stream[0].substreams,
-			p->stream[1].substreams);
-#endif
 	}
 }
 
@@ -717,11 +616,6 @@ static int rate_consts[] = {
 void hda_test_pcm(int id, int op, int subid,
 		  int dir, int rate, int channels, int format)
 {
-#ifndef HAVE_HDA_ATTACH_PCM
-	static struct snd_pcm_substream dummy_substream;
-	static struct snd_pcm_runtime dummy_runtime;
-	static struct snd_pcm_str dummy_pstr;
-#endif
 	struct snd_pcm_substream *substream;
 	struct snd_pcm_runtime *runtime;
 	static struct snd_pcm_str *pstr;
@@ -754,7 +648,6 @@ void hda_test_pcm(int id, int op, int subid,
 		return;
 	}
 
-#ifdef HAVE_HDA_ATTACH_PCM
 	pstr = &pcm_streams[id]->pcm->streams[dir];
 	substream = &pstr->substream[subid];
 	runtime = substream->runtime;
@@ -777,19 +670,6 @@ void hda_test_pcm(int id, int op, int subid,
 		substream->ref_count = 1;
 		pstr->substream_opened = 1;
 	}
-#else
-	substream = &dummy_substream;
-	runtime = &dummy_runtime;
-	pstr = &dummy_pstr;
-	memset(substream, 0, sizeof(*substream));
-	memset(runtime, 0, sizeof(*runtime));
-	substream->stream = dir;
-	substream->number = subid;
-	substream->runtime = runtime;
-	substream->ref_count = 1;
-	substream->pstr = pstr;
-	pstr->substream_opened = 1;
-#endif
 
 	runtime->rate = rate;
 	runtime->format = get_alsa_format(format);
@@ -856,21 +736,13 @@ void hda_test_pcm(int id, int op, int subid,
 			goto closing;
 
 		hda_log(HDA_LOG_INFO, "PCM format_val = 0x%x\n", format_val);
-#ifdef HAVE_COMMON_PREPARE
 		err = snd_hda_codec_prepare(_codec, hinfo, subid + 1,
 					    format_val, substream);
-#else
-		err = hinfo->ops.prepare(hinfo, _codec, 1, format_val, substream);
-#endif
 	}
 
 	if (op != PCM_TEST_START) {
 		hda_log(HDA_LOG_INFO, "PCM Clean up\n");
-#ifdef HAVE_COMMON_PREPARE
 		snd_hda_codec_cleanup(_codec, hinfo, substream);
-#else
-		hinfo->ops.cleanup(hinfo, _codec, substream);
-#endif
 	}
 
  closing:
@@ -884,12 +756,10 @@ void hda_test_pcm(int id, int op, int subid,
 	if (op != PCM_TEST_START) {
 		snd_hda_power_down(_codec);
 
-#ifdef HAVE_HDA_ATTACH_PCM
 		substream->runtime = NULL;
 		substream->ref_count = 0;
 		pstr->substream_opened = 0;
 		free(runtime);
-#endif
 	}
 }
 
@@ -897,32 +767,21 @@ void hda_test_pcm(int id, int op, int subid,
 static int attach_pcm(struct hda_bus *bus, struct hda_codec *codec,
 		      struct hda_pcm *cpcm)
 {
-#ifdef HAVE_HDA_ATTACH_PCM
 	int i, s;
-#endif
 
 	if (cpcm->stream[SNDRV_PCM_STREAM_PLAYBACK].substreams ||
 	    cpcm->stream[SNDRV_PCM_STREAM_CAPTURE].substreams) {
-#ifdef OLD_HDA_PCM
-		hda_log(HDA_LOG_INFO,
-			"Attach PCM name %s, play #%d, capture #%d\n",
-			cpcm->name,
-			cpcm->stream[SNDRV_PCM_STREAM_PLAYBACK].substreams,
-			cpcm->stream[SNDRV_PCM_STREAM_CAPTURE].substreams);
-#else
 		cpcm->device = num_pcm_streams;
 		hda_log(HDA_LOG_INFO,
 			"Attach PCM dev %d, name %s, type %s, play #%d, capture #%d\n",
 			cpcm->device, cpcm->name, get_pcm_type_name(cpcm->pcm_type),
 			cpcm->stream[SNDRV_PCM_STREAM_PLAYBACK].substreams,
 			cpcm->stream[SNDRV_PCM_STREAM_CAPTURE].substreams);
-#endif
 		if (num_pcm_streams >= MAX_PCM_STREAMS) {
 			hda_log(HDA_LOG_ERR, "Too many streams\n");
 			return 0;
 		}
 		pcm_streams[num_pcm_streams] = cpcm;
-#ifdef HAVE_HDA_ATTACH_PCM
 		cpcm->pcm = calloc(1, sizeof(*cpcm->pcm));
 		if (!cpcm->pcm) {
 			hda_log(HDA_LOG_ERR, "cannot malloc\n");
@@ -947,62 +806,17 @@ static int attach_pcm(struct hda_bus *bus, struct hda_codec *codec,
 				str->substream[i].number = i;
 			}
 		}
-#endif
 	}
 	num_pcm_streams++;
 	return 0;
 }
 
-#ifdef CONFIG_SND_HDA_RECONFIG
 /* clear the all registered PCM streams */
 static void reset_pcm(void)
 {
 	memset(pcm_streams, 0, sizeof(pcm_streams));
 	num_pcm_streams = 0;
 }
-#endif
-
-#ifndef HAVE_HDA_ATTACH_PCM
-static int azx_pcm_create(struct hda_codec *codec)
-{
-	int c, err;
-
-	/* create audio PCMs */
-	for (c = 0; c < codec->num_pcms; c++) {
-		err = attach_pcm(codec->bus, codec, &codec->pcm_info[c]);
-		if (err < 0)
-			return err;
-	}
-	return 0;
-}
-#endif
-
-/*
- * power management
- */
-
-#ifndef NEW_HDA_INFRA
-#ifdef HAVE_NEW_PM_NOTIFY
-static void new_pm_notify(struct hda_bus *bus, bool power_up)
-{
-	hda_log(HDA_LOG_INFO, "PM-Notified, power_up = %d\n", power_up);
-}
-#else
-
-static void pm_notify(struct hda_bus *bus)
-{
-	hda_log(HDA_LOG_INFO, "PM-Notified\n");
-}
-
-#ifdef OLD_HDA_CMD
-static void old_pm_notify(struct hda_codec *codec)
-{
-	pm_notify(codec->bus);
-}
-#endif
-#endif /* HAVE_NEW_PM_NOTIFY */
-#endif /* !NEW_HDA_INFRA */
-
 
 /*
  * routings
@@ -1135,13 +949,11 @@ static void set_pincfg(struct xhda_codec *codec, int nid, int val, int user)
 {
 	struct xhda_node *node;
 
-#ifdef HAVE_USER_PINCFGS
 	if (user) {
 		hda_log_set_user_pin_configs(nid, val);
 		hda_log(HDA_LOG_INFO, "  User Pin 0x%02x to 0x%08x\n", nid, val);
 		return;
 	}
-#endif
 
 	node = find_node(codec, nid);
 	if (node) {
@@ -1218,7 +1030,6 @@ static int override_pincfg(struct xhda_codec *codec, char *pincfg, int user)
 
 static int load_init_hints(struct xhda_codec *codec, char *hints)
 {
-#ifdef CONFIG_SND_HDA_RECONFIG
 	FILE *fp;
 	char buf[256];
 	struct xhda_sysfs_list *sys;
@@ -1274,10 +1085,6 @@ static int load_init_hints(struct xhda_codec *codec, char *hints)
 	}
 	fclose(fp);
 	return 0;
-#else
-	hda_log(HDA_LOG_ERR, "-H option isn't supported for this kernel\n");
-	return -EINVAL;
-#endif
 }
 
 /*
@@ -1330,14 +1137,6 @@ static FILE *file_open(const char *fname)
 	return fopen(fname, "r");
 }
 
-#ifdef NEW_HDA_INFRA
-#ifdef HAVE_BUS_OPS
-static struct hda_bus_ops bus_ops = {
-	.command = cmd_send,
-	.get_response = resp_get_caddr,
-	.attach_pcm = attach_pcm,
-};
-#else
 int snd_hdac_bus_send_cmd(struct hdac_bus *bus, unsigned int val)
 {
 	return cmd_send(NULL, val);
@@ -1361,39 +1160,6 @@ int snd_hda_attach_pcm_stream(struct hda_bus *bus, struct hda_codec *codec,
 {
 	return attach_pcm(bus, codec, cpcm);
 }
-#endif /* HAVE_BUS_OPS */
-#else /* !NEW_HDA_INFRA */
-static void setup_bus_template(struct hda_bus_template *temp)
-{
-#ifdef HAVE_POWER_SAVE
-#ifndef OLD_POWER_SAVE
-	temp->power_save = &power_save;
-#endif
-#endif
-#ifdef OLD_HDA_CMD
-	temp->ops.command = old_cmd_send;
-	temp->ops.get_response = old_resp_get;
-#ifdef HAVE_POWER_SAVE
-	temp->ops.pm_notify = old_pm_notify;
-#endif
-#else /* !OLD_HDA_CMD */
-	temp.ops.command = cmd_send;
-#ifdef HAVE_GET_RESPONSE_WITH_CADDR
-	temp->ops.get_response = resp_get_caddr;
-#else
-	temp->ops.get_response = resp_get;
-#endif
-#ifdef HAVE_HDA_ATTACH_PCM
-	temp->ops.attach_pcm = attach_pcm;
-#endif
-#ifdef HAVE_NEW_PM_NOTIFY
-	temp->ops.pm_notify = new_pm_notify;
-#else
-	temp->ops.pm_notify = pm_notify;
-#endif
-#endif /* OLD_HDA_CMD */
-}
-#endif /* NEW_HDA_INFRA */
 
 struct cfg_chain {
 	char *cfg;
@@ -1426,9 +1192,6 @@ int main(int argc, char **argv)
 	char *logfile = NULL;
 	unsigned int log_flags = HDA_LOG_FLAG_COLOR;
 	struct pci_dev mypci;
-#ifndef NEW_HDA_INFRA
-	struct hda_bus_template temp;
-#endif
 	struct hda_codec *codec;
 	struct cfg_chain *init_pincfg = NULL;
 	struct cfg_chain *user_pincfg = NULL;
@@ -1510,7 +1273,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	srandom((unsigned int)time(NULL));
+	srand((unsigned int)time(NULL));
 
 	hda_log_init(logfile, log_flags);
 
@@ -1550,68 +1313,31 @@ int main(int argc, char **argv)
 			pci_subvendor, pci_subdevice);
 	}
 
-#ifndef NEW_HDA_INFRA
-	memset(&temp, 0, sizeof(temp));
-	temp.pci = &mypci;
-	temp->modelname = opt_model;
-	if (opt_model)
-		hda_log(HDA_LOG_INFO, "Using model option '%s'\n", opt_model);
-	setup_bus_template(&temp);
-#endif /* !NEW_HDA_INFRA */
 	gather_codec_hooks();
 
-#ifdef NEW_HDA_INFRA
-#ifdef HAVE_BUS_OPS
-	err = snd_hda_bus_new(&card, &bus);
-#else /* HAVE_BUS_OPS */
-#ifdef HAVE_HDAC_IO_OPS
-	err = snd_hdac_bus_init(&_bus.core, NULL, NULL, NULL);
-#else
 	err = snd_hdac_bus_init(&_bus.core, NULL, NULL);
-#endif
 	bus = &_bus;
 	bus->card = &card;
 	mutex_init(&bus->prepare_mutex);
-#endif /* HAVE_BUS_OPS */
-#else /* NEW_HDA_INFRA */
-	err = snd_hda_bus_new(&card, &temp, &bus);
-#endif /* NEW_HDA_INFRA */
 	if (err < 0) {
 		hda_log(HDA_LOG_ERR, "cannot create snd_hda_bus\n");
 		return 1;
 	}
 
-#ifdef NEW_HDA_INFRA
 	bus->pci = &mypci;
 	bus->modelname = opt_model;
-#ifdef HAVE_BUS_OPS
-	bus->ops = bus_ops;
-#endif
-#endif /* NEW_HDA_INFRA */
 
 	ignore_invalid_ftype = 1;
-#ifdef NEW_HDA_INFRA
 	err = snd_hda_codec_new(bus, &card, proc.addr, &codec);
-#else /* !NEW_HDA_INFRA */
-#ifdef OLD_HDA_CODEC_NEW
-	err = snd_hda_codec_new(bus, proc.addr, &codec);
-#else
-	err = snd_hda_codec_new(bus, proc.addr, 1, &codec);
-#endif
-#endif /* NEW_HDA_INFRA */
 	ignore_invalid_ftype = 0;
 	if (err) {
 		hda_log(HDA_LOG_ERR, "cannot create codec\n");
 		return 1;
 	}
-#ifdef HDA_BEEP_MODE_ON
 	codec->beep_mode = HDA_BEEP_MODE_ON;
-#endif
 	_codec = codec;
 
-#ifdef HAVE_USER_PINCFGS
 	snd_array_init(&codec->user_pins, sizeof(struct hda_pincfg), 16);
-#endif
 
 	for (cfg = init_hints; cfg; cfg = cfg->next) {
 		if (load_init_hints(&proc, cfg->cfg) < 0)
@@ -1622,27 +1348,8 @@ int main(int argc, char **argv)
 			return 1;
 	}
 
-#ifdef HAVE_HDA_PATCH_LOADER
 	if (!no_configure)
 		snd_hda_codec_configure(codec);
-#endif
-
-#ifndef NEW_HDA_INFRA
-	if (!no_configure) {
-		hda_log(HDA_LOG_INFO, "# Building PCMs...\n");
-		snd_hda_build_pcms(bus);
-#ifndef HAVE_HDA_ATTACH_PCM
-		azx_pcm_create(codec);
-#endif
-
-		hda_log(HDA_LOG_INFO, "# Init and building controls...\n");
-#ifdef CONFIG_SND_HDA_RECONFIG
-		snd_hda_codec_build_controls(codec);
-#else
-		snd_hda_build_controls(codec->bus);
-#endif
-	}
-#endif /* !NEW_HDA_INFRA */
 
 	snd_hda_codec_register(codec);
 

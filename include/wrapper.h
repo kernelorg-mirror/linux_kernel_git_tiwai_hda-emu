@@ -5,8 +5,17 @@
 #define __HDA_WRAPPER_H
 
 #include <stdarg.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <errno.h>
+#include <string.h>
+#include <stdlib.h>
+#include <time.h>
+
 #include <linux/delay.h>
 #include <linux/stddef.h>
+
+#define typeof(x) __typeof__(x)
 
 #define min(x, y) ({				\
 	typeof(x) _min1 = (x);			\
@@ -56,19 +65,25 @@
 #define swap(a, b) \
 	do { typeof(a) __tmp = (a); (a) = (b); (b) = __tmp; } while (0)
 
-#define container_of(ptr, type, member) ({			\
-	const typeof( ((type *)0)->member ) *__mptr = (ptr);	\
-	(type *)( (char *)__mptr - offsetof(type,member) );})
+#define container_of(ptr, type, member) ({				\
+	void *__mptr = (void *)(ptr);					\
+	((type *)(__mptr - offsetof(type, member))); })
 #define prefetch(x) (x)
 
 #define struct_size(p, member, n) \
 	(((n) * sizeof(*(p)->member)) + sizeof(*p))
 
-#include <stdio.h>
-#include <stdint.h>
-#include <errno.h>
-#include <string.h>
-#include <stdlib.h>
+#include "linux/cleanup.h"
+
+/* This counts to 15. Any more, it will return 16th argument. */
+#define __COUNT_ARGS(_0, _1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _n, X...) _n
+#define COUNT_ARGS(X...) __COUNT_ARGS(, ##X, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+
+/* Concatenate two parameters, but allow them to be expanded beforehand. */
+#ifndef __CONCAT
+#define __CONCAT(a, b) a ## b
+#endif
+#define CONCATENATE(a, b) __CONCAT(a, b)
 
 #include "hda-log.h"
 /* #define printk	printf */
@@ -165,6 +180,9 @@ typedef unsigned long __kernel_ulong_t;
 typedef long long __kernel_time64_t;
 typedef long __kernel_old_time_t;
 typedef long __kernel_suseconds_t;
+
+typedef int pid_t;
+//typedef s64 ssize_t;
 
 #define PAGE_SIZE	4096
 
@@ -368,12 +386,12 @@ static inline char *kasprintf(int gfp, const char *fmt, ...)
 #define KBUILD_MODNAME	__FILE__
 
 #define module_driver(__driver, __register, __unregister, ...) \
-static int __init __driver##_init(void) \
+static int __driver##_init(void) \
 { \
 	return __register(&(__driver) , ##__VA_ARGS__); \
 } \
 module_init(__driver##_init); \
-static void __exit __driver##_exit(void) \
+static void __driver##_exit(void) \
 { \
 	__unregister(&(__driver) , ##__VA_ARGS__); \
 } \
