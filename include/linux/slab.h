@@ -15,6 +15,11 @@ typedef unsigned int gfp_t;
 #define kfree(ptr)		__hda_free((void*)(ptr), __FILE__, __LINE__)
 #define kstrdup(str,gfp)	__hda_strdup(str, __FILE__, __LINE__, gfp)
 #define kmalloc_array(elem,size,gfp)	kmalloc((elem)*(size), gfp)
+#define kmalloc_obj(obj)	kmalloc(sizeof(obj), GFP_KERNEL)
+#define kzalloc_obj(obj)	kzalloc(sizeof(obj), GFP_KERNEL)
+#define kmalloc_objs(obj, num)	kmalloc(sizeof(obj)*(num), GFP_KERNEL)
+#define kzalloc_objs(obj, num)	kzalloc(sizeof(obj)*(num), GFP_KERNEL)
+#define kmalloc_flex(obj, flex, len) kmalloc(sizeof(obj) + sizeof(*(obj).flex) * (len), GFP_KERNEL)
 
 static inline size_t strlcpy(char *dest, const char *src, size_t size)
 {
