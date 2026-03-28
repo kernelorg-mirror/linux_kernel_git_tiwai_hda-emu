@@ -54,6 +54,8 @@ struct xhda_node {
 	unsigned char unsol, streamid, eapd, volknob_ctl;
 	unsigned char proc_state, jack_state, beep_div;
 	unsigned int gpio_cap;
+	unsigned char gpi_data, gpi_wake, gpi_unsol, gpi_sticky;
+	unsigned char gpo_data;
 	unsigned char gpio_data, gpio_dir, gpio_mask;
 	unsigned char gpio_wake, gpio_unsol, gpio_sticky;
 	unsigned int coef_idx;

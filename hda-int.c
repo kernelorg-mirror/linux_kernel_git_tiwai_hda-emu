@@ -732,6 +732,71 @@ static int get_volknob_ctl(struct xhda_codec *codec, struct xhda_node *node,
 	return node->volknob_ctl;
 }
 
+static int set_gpi_data(struct xhda_codec *codec, struct xhda_node *node,
+			unsigned int cmd)
+{
+	node->gpi_data = cmd & 0xff;
+	return 0;
+}
+
+static int get_gpi_data(struct xhda_codec *codec, struct xhda_node *node,
+			unsigned int cmd)
+{
+	return node->gpi_data;
+}
+
+static int set_gpi_wake_mask(struct xhda_codec *codec, struct xhda_node *node,
+			     unsigned int cmd)
+{
+	node->gpi_wake = cmd & 0xff;
+	return 0;
+}
+
+static int get_gpi_wake_mask(struct xhda_codec *codec, struct xhda_node *node,
+			     unsigned int cmd)
+{
+	return node->gpi_wake;
+}
+
+static int set_gpi_unsol_rsp(struct xhda_codec *codec, struct xhda_node *node,
+			     unsigned int cmd)
+{
+	node->gpi_unsol = cmd & 0xff;
+	return 0;
+}
+
+static int get_gpi_unsol_rsp(struct xhda_codec *codec, struct xhda_node *node,
+			     unsigned int cmd)
+{
+	return node->gpi_unsol;
+}
+
+static int set_gpi_sticky_mask(struct xhda_codec *codec, struct xhda_node *node,
+			       unsigned int cmd)
+{
+	node->gpi_sticky = cmd & 0xff;
+	return 0;
+}
+
+static int get_gpi_sticky_mask(struct xhda_codec *codec, struct xhda_node *node,
+			       unsigned int cmd)
+{
+	return node->gpi_sticky;
+}
+
+static int set_gpo_data(struct xhda_codec *codec, struct xhda_node *node,
+			unsigned int cmd)
+{
+	node->gpo_data = cmd & 0xff;
+	return 0;
+}
+
+static int get_gpo_data(struct xhda_codec *codec, struct xhda_node *node,
+			unsigned int cmd)
+{
+	return node->gpo_data;
+}
+
 static int set_gpio_data(struct xhda_codec *codec, struct xhda_node *node,
 			 unsigned int cmd)
 {
@@ -1098,6 +1163,11 @@ static struct xhda_verb_table verb_tbl[] = {
 	{ 0x70d, set_digi_cvt_1, "set_digi_cvt_1" },
 	{ 0x70e, set_digi_cvt_2, "set_digi_cvt_2" },
 	{ 0x70f, set_volknob_ctl, "set_volknob_ctl" },
+	{ 0x710, set_gpi_data, "set_gpi_data" },
+	{ 0x711, set_gpi_wake_mask, "set_gpi_wake_mask" },
+	{ 0x712, set_gpi_unsol_rsp, "set_gpi_unsol_rsp" },
+	{ 0x713, set_gpi_sticky_mask, "set_gpi_sticky_mask" },
+	{ 0x714, set_gpo_data, "set_gpo_data" },
 	{ 0x715, set_gpio_data, "set_gpio_data" },
 	{ 0x716, set_gpio_mask, "set_gpio_mask" },
 	{ 0x717, set_gpio_dir, "set_gpio_dir" },
@@ -1128,6 +1198,11 @@ static struct xhda_verb_table verb_tbl[] = {
 	{ 0xf0c, get_eapd_btl, "get_eapd_btl" },
 	{ 0xf0d, get_digi_cvt, "get_digi_cvt" },
 	{ 0xf0f, get_volknob_ctl, "get_volknob_ctl" },
+	{ 0xf10, get_gpi_data, "get_gpi_data" },
+	{ 0xf11, get_gpi_wake_mask, "get_gpi_wake_mask" },
+	{ 0xf12, get_gpi_unsol_rsp, "get_gpi_unsol_rsp" },
+	{ 0xf13, get_gpi_sticky_mask, "get_gpi_sticky_mask" },
+	{ 0xf14, get_gpo_data, "get_gpo_data" },
 	{ 0xf15, get_gpio_data, "get_gpio_data" },
 	{ 0xf16, get_gpio_mask, "get_gpio_mask" },
 	{ 0xf17, get_gpio_dir, "get_gpio_dir" },
