@@ -220,3 +220,13 @@ void snd_ctl_notify(struct snd_card *card, unsigned int mask,
 	hda_log(HDA_LOG_INFO, "CTL Notify: %s:%d, mask=%d\n",
 		kctl->id.name, kctl->id.index, mask);
 }
+
+void snd_ctl_notify_one(struct snd_card *card, unsigned int mask,
+			struct snd_kcontrol *kctl, unsigned int ioff)
+{
+	struct snd_ctl_elem_id id = kctl->id;
+
+	id.index += ioff;
+	id.numid += ioff;
+	snd_ctl_notify(card, mask, &id);
+}
